@@ -65,6 +65,13 @@ jobs:
         run: npm install -g pnpm@11.25.0
       - name: Test, build, install and self-test
         run: bash tools/build-mac.sh
+      - name: Keep the failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-${{ matrix.runner }}
+          if-no-files-found: ignore
+          path: ${{ runner.temp }}/terminal.png
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.runner }}-${{ matrix.arch }}

@@ -102,7 +102,14 @@ test('real macOS: Terminal runs the isolated program and its end is noticed', { 
   const profile = { configDir: path.join(base, 'profile'), workDir: path.join(base, 'work') };
   // The watcher never keeps a process alive by itself; here nothing else would.
   const alive = setInterval(() => {}, 1000); t.after(() => clearInterval(alive));
-  await new Promise((resolve, reject) => launchClaude({ executable, profile, port: 17890, terminalDir: path.join(base, 'terminals'), onExit: resolve }).catch(reject));
+  const run = (file, args) => { try { return execFileSync(file, args, { encoding: 'utf8', timeout: 15000 }); } catch (e) { return String(e.message); } };
+  await new Promise((resolve, reject) => {
+    const late = setTimeout(() => {
+      if (process.env.RUNNER_TEMP) run('/usr/sbin/screencapture', ['-x', path.join(process.env.RUNNER_TEMP, 'terminal.png')]);
+      reject(new Error(`Terminal did not finish.\nran: ${fs.existsSync(out)}\nfiles: ${fs.readdirSync(path.join(base, 'terminals'))}\n${run('/bin/ps', ['-axww', '-o', 'pid=,ppid=,stat=,command=']).split('\n').filter(l => /Terminal|login|bash|claude|\.command|UserNotification|SecurityAgent|CoreServicesUIAgent/.test(l)).join('\n')}`));
+    }, 45000);
+    launchClaude({ executable, profile, port: 17890, terminalDir: path.join(base, 'terminals'), onExit: () => { clearTimeout(late); resolve(); } }).catch(reject);
+  });
   assert.equal(fs.readFileSync(out, 'utf8').trim(), profile.configDir);
   assert.deepEqual(fs.readdirSync(path.join(base, 'terminals')), []);
 });
