@@ -94,7 +94,7 @@ test('real macOS: the system proxy is applied and restored', { skip: process.pla
   finally { await proxy.restore(); }
   assert.deepEqual(await mac.readProxy(), before);
 });
-test('real macOS: Terminal runs the isolated program and its end is noticed', { skip: process.platform === 'darwin' && process.env.CI ? false : 'macOS CI only', timeout: 90000 }, async t => {
+test('real macOS: Terminal runs the isolated program and its end is noticed', { skip: process.platform === 'darwin' && process.env.CI ? false : 'macOS CI only', timeout: 270000 }, async t => {
   const { launchClaude } = require('../src/launcher.cjs');
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-real-')); t.after(() => fs.rmSync(base, { recursive: true, force: true }));
   const executable = path.join(base, 'claude'), out = path.join(base, 'out');
@@ -107,7 +107,7 @@ test('real macOS: Terminal runs the isolated program and its end is noticed', { 
     const late = setTimeout(() => {
       if (process.env.RUNNER_TEMP) run('/usr/sbin/screencapture', ['-x', path.join(process.env.RUNNER_TEMP, 'terminal.png')]);
       reject(new Error(`Terminal did not finish.\nran: ${fs.existsSync(out)}\nfiles: ${fs.readdirSync(path.join(base, 'terminals'))}\n${run('/bin/ps', ['-axww', '-o', 'pid=,ppid=,stat=,command=']).split('\n').filter(l => /Terminal|login|bash|claude|\.command|UserNotification|SecurityAgent|CoreServicesUIAgent/.test(l)).join('\n')}`));
-    }, 45000);
+    }, 240000); // The first Terminal launch on a hosted Intel Mac can take over a minute.
     launchClaude({ executable, profile, port: 17890, terminalDir: path.join(base, 'terminals'), onExit: () => { clearTimeout(late); resolve(); } }).catch(reject);
   });
   assert.equal(fs.readFileSync(out, 'utf8').trim(), profile.configDir);
