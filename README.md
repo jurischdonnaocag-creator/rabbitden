@@ -68,7 +68,7 @@
 
 ## 交流群
 
-QQ 群：**1139453598**（兔子洞 RabbitDen）。欢迎交流用法、反馈问题。提问请带上版本号和截图，并遮住账号、线路和订阅信息。
+QQ 群：1139453598（兔子洞 RabbitDen）。欢迎交流用法、反馈问题。
 
 <img src="docs/images/qq-group.png" alt="兔子洞 RabbitDen QQ 群二维码，群号 1139453598" width="240">
 
