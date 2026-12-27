@@ -27,6 +27,8 @@
 
 仅支持 **64 位 Windows 10 / 11**。其他系统和架构没有测试过，不提供安装包。
 
+**计划中**：macOS 版，分别支持 Intel（x86_64）和 Apple 芯片（M 系列）。目前还没有可用版本，发布时间未定，进展会在 Releases 和交流群公布。
+
 1. 从本仓库 Releases 下载 `RabbitDen-Setup-<版本>-x64.exe`，或免安装的 `RabbitDen-Portable-<版本>-x64.zip`。
 2. 用同页的 `SHA256SUMS.txt` 核对：`Get-FileHash .\文件名 -Algorithm SHA256`。
 3. 安装包没有代码签名，Windows 可能提示“未知发布者”。校验值不一致时请不要运行。
@@ -82,6 +84,6 @@ QQ 群：**1139453598**（兔子洞 RabbitDen）。欢迎交流用法、反馈�
 
 ## English summary
 
-RabbitDen (兔子洞, "rabbit hole") is a Windows (x64) desktop tool that keeps multiple Claude Code configurations in separate directories and routes them through proxy nodes you supply. It imports subscriptions with a per-entry report, tests nodes with real proxied requests that never fall back to a direct connection, manages domain routing rules, and blocks launch when a critical local check fails. No telemetry, no bundled nodes or accounts, no TUN mode.
+RabbitDen (兔子洞, "rabbit hole") is a Windows (x64) desktop tool that keeps multiple Claude Code configurations in separate directories and routes them through proxy nodes you supply. It imports subscriptions with a per-entry report, tests nodes with real proxied requests that never fall back to a direct connection, manages domain routing rules, and blocks launch when a critical local check fails. No telemetry, no bundled nodes or accounts, no TUN mode. macOS builds for Intel and Apple silicon are planned but not available yet.
 
 Independent project, not affiliated with Anthropic. Checks describe local state only and do not guarantee the status of any third-party account. MIT licensed; the bundled sing-box core is GPL-3.0-or-later.
