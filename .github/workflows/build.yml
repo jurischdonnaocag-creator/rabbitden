@@ -46,8 +46,10 @@ jobs:
       matrix:
         include:
           - { runner: macos-15, arch: arm64 }
+          - { runner: macos-26, arch: arm64 }
           - { runner: macos-15-intel, arch: x64 }
-    name: macos-${{ matrix.arch }}
+          - { runner: macos-26-intel, arch: x64 }
+    name: ${{ matrix.runner }}-${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
@@ -65,7 +67,7 @@ jobs:
         run: bash tools/build-mac.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.arch }}
+          name: ${{ matrix.runner }}-${{ matrix.arch }}
           if-no-files-found: error
           path: |
             dist/RabbitDen-*-mac-*.dmg
