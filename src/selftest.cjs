@@ -20,7 +20,7 @@ async function runSelfTest({ core, enginePath, safeStorage, output }) {
     const store = new EncryptedStore(dir, safeStorage);
     store.write({ marker, password: 'local-test-credential' });
     if (store.read().marker !== marker || fs.readFileSync(store.file).includes(Buffer.from('local-test-credential'))) throw new Error('加密保存或读取未通过');
-    checks.push({ name: 'Windows 凭据加密保存及读取', passed: true });
+    checks.push({ name: '系统凭据加密保存及读取', passed: true });
     target = http.createServer((_req, res) => { res.writeHead(200, { 'content-type': 'text/plain' }); res.end(marker); });
     const targetPort = await listen(target);
     upstream = http.createServer((req, res) => {

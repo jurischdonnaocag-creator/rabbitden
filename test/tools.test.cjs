@@ -12,6 +12,6 @@ test('documentation addresses and local values are accepted', () => {
   assert.deepEqual(scanText('socks5://u:p@h1.example.com:1080 https://sub.example/x?token=1 127.0.0.1 203.0.113.9 192.168.1.1 sing-box 1.14.10', 'x'), []);
 });
 test('private and generated files are refused by name', () => {
-  for (const name of ['.env', 'a/.env.local', 'reference/x.go', 'dist/a.zip', 'bin/sing-box.exe', 'x/.credentials.json']) assert.match(name, FORBIDDEN);
+  for (const name of ['.env', 'a/.env.local', 'reference/x.go', 'dist/a.zip', 'bin/sing-box.exe', 'bin/mac-arm64/sing-box', 'x/.credentials.json']) assert.match(name, FORBIDDEN);
   for (const name of ['src/main.cjs', 'docs/images/nodes.png', 'tools/build.ps1']) assert.doesNotMatch(name, FORBIDDEN);
 });

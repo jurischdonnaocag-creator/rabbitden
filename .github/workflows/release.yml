@@ -18,8 +18,16 @@ jobs:
         with:
           name: windows-x64
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
+          path: dist
       - name: Verify checksums
-        run: cd dist && sha256sum --check SHA256SUMS.txt
+        run: |
+          cd dist
+          cat SHA256SUMS-mac-*.txt >> SHA256SUMS.txt && rm SHA256SUMS-mac-*.txt
+          sha256sum --check SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" = 4
       # Always a draft: a maintainer reviews and publishes it by hand.
       - name: Create draft release
         env:

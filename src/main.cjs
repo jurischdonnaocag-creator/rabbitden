@@ -15,8 +15,8 @@ const { redact, report } = require('./redact.cjs');
 const { recover } = require('./recovery.cjs');
 const { dataDir } = require('./data-dir.cjs');
 const { MAX_BYTES, MAX_RULES } = require('./limits.cjs');
-const { SystemProxy, systemFacts, stopOrphans } = require('./platform.cjs');
-const { discoverClaude, launchClaude } = require('./launcher.cjs');
+const { createSystemProxy, systemFacts, stopOrphans } = require('./platform.cjs');
+const { EXPECTED, isClaudeFile, discoverClaude, launchClaude } = require('./launcher.cjs');
 const profileData = require('./profiles.cjs');
 const { testNodeThroughCore, requestThroughProxy } = require('./proxy-test.cjs');
 const { check, collect, assertGate } = require('./checks.cjs');
@@ -37,7 +37,9 @@ let engine = { available: false, version: '' };
 let diagnostics = [], logs = [];
 let actionQueue = Promise.resolve();
 const openTerminals = new Map();
-const enginePath = path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..'), 'bin', 'sing-box.exe');
+const mac = process.platform === 'darwin';
+const binDir = app.isPackaged ? path.join(process.resourcesPath, 'bin') : path.join(__dirname, '..', 'bin', mac ? `mac-${process.arch}` : '');
+const enginePath = path.join(binDir, mac ? 'sing-box' : 'sing-box.exe');
 const rendererPath = path.join(__dirname, 'renderer', 'index.html');
 const rendererURL = pathToFileURL(rendererPath).toString();
 const defaults = () => ({ schema: 1, settings: { port: 17890, theme: 'light', claudePath: '' }, profiles: [], selectedProfileId: null, nodes: [], selectedNodeId: null, subscriptions: [], rules: [], proxyBackup: null });
@@ -45,7 +47,7 @@ const persist = () => store.write(db);
 const safeMessage = e => redact(e?.message || e || '操作失败').slice(0, 500);
 function publicState() {
   return JSON.parse(JSON.stringify({
-    version: app.getVersion(), settings: db.settings,
+    version: app.getVersion(), platform: process.platform, settings: db.settings,
     profiles: db.profiles, selectedProfileId: db.selectedProfileId,
     nodes: db.nodes.map(n => { const { password, uuid, reality, ...visible } = n; return visible; }),
     selectedNodeId: db.selectedNodeId, subscriptions: db.subscriptions, rules: db.rules, ruleNotes: core.ruleNotes(db.rules),
@@ -76,7 +78,7 @@ function normalizeProfile(input = {}) {
 }
 const cliCheck = () => {
   const cli = discoverClaude(db.settings.claudePath);
-  return check('claude', '本机官方 Claude Code', cli.available ? 'pass' : 'fail', { critical: true, evidence: cli.available ? cli.path : '未找到原生 claude.exe', remedy: '请在设置中打开官方安装文档并选择 .exe' });
+  return check('claude', '本机官方 Claude Code', cli.available ? 'pass' : 'fail', { critical: true, evidence: cli.available ? cli.path : `未找到${EXPECTED}`, remedy: '请在设置中打开官方安装文档，安装后选择程序' });
 };
 const profileCheck = p => collect('profile', '配置数据隔离', { critical: true, remedy: '请编辑该配置或重新创建' }, () => {
   try { profileData.assertIsolated(profileRoot(), p); } catch (e) { return { state: 'fail', evidence: e.message }; }
@@ -242,7 +244,7 @@ async function action(name, payload = {}) {
     case 'profile:open': { const p = getProfile(payload.id); fs.mkdirSync(p.workDir, { recursive: true }); const error = await shell.openPath(p.workDir); if (error) throw new Error(error); return true; }
     case 'path:pick': {
       const result = payload.kind === 'claude'
-        ? await dialog.showOpenDialog(window, { title: '选择官方 Claude Code 原生程序', properties: ['openFile'], filters: [{ name: 'Claude Code', extensions: ['exe'] }] })
+        ? await dialog.showOpenDialog(window, { title: '选择官方 Claude Code 原生程序', properties: ['openFile'], ...(mac ? { defaultPath: path.join(os.homedir(), '.local', 'bin') } : { filters: [{ name: 'Claude Code', extensions: ['exe'] }] }) })
         : await dialog.showOpenDialog(window, { title: '选择项目目录', properties: ['openDirectory', 'createDirectory'] });
       return { path: result.filePaths[0] || '', canceled: result.canceled };
     }
@@ -251,7 +253,7 @@ async function action(name, payload = {}) {
       const connected = connectionCheck();
       assertGate(connected.state === 'pass' ? [connected, await core.portCheck(db.settings.port, true), cliCheck(), await profileCheck(profile)] : [connected], '启动');
       const cli = discoverClaude(db.settings.claudePath);
-      const result = await launchClaude({ executable: cli.path, profile, port: db.settings.port, login: payload.login === true,
+      const result = await launchClaude({ executable: cli.path, profile, port: db.settings.port, login: payload.login === true, terminalDir: path.join(app.getPath('userData'), 'terminals'),
         onExit: () => openTerminals.set(profile.id, Math.max(0, (openTerminals.get(profile.id) || 0) - 1)) });
       openTerminals.set(profile.id, (openTerminals.get(profile.id) || 0) + 1);
       log('info', payload.login ? '已打开官方交互登录终端' : '已打开本机 Claude Code 独立配置终端'); return result;
@@ -263,7 +265,7 @@ async function action(name, payload = {}) {
       const port = payload.port === undefined ? db.settings.port : Number(payload.port);
       if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('端口应为 1024～65535 的整数');
       const claudePath = payload.claudePath === undefined ? db.settings.claudePath : String(payload.claudePath).trim();
-      if (claudePath && (!path.isAbsolute(claudePath) || !/\.exe$/i.test(claudePath) || !fs.existsSync(claudePath) || !fs.statSync(claudePath).isFile())) throw new Error('Claude 程序路径无效，请选择现有原生 .exe');
+      if (claudePath && !isClaudeFile(claudePath)) throw new Error(`Claude 程序路径无效，请选择${EXPECTED}`);
       db.settings = { port, theme: payload.theme === 'light' ? 'light' : payload.theme === 'dark' ? 'dark' : db.settings.theme, claudePath };
       persist(); return publicState();
     }
@@ -297,7 +299,7 @@ async function action(name, payload = {}) {
 async function initialize() {
   store = new EncryptedStore(app.getPath('userData'), safeStorage);
   const loaded = store.read(); db = loaded ? { ...defaults(), ...loaded, settings: { ...defaults().settings, ...loaded.settings } } : defaults();
-  systemProxy = new SystemProxy({ load: () => db.proxyBackup, save: value => { db.proxyBackup = value; persist(); } });
+  systemProxy = createSystemProxy({ load: () => db.proxyBackup, save: value => { db.proxyBackup = value; persist(); } });
   // Test runs use their own data directory and must not touch a real session's core.
   const isolated = selfTestIndex >= 0 || testingIndex >= 0;
   for (const [level, message] of await recover({ runtimeDir: path.join(app.getPath('userData'), 'runtime'), hasProxyBackup: Boolean(db.proxyBackup),

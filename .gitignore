@@ -4,6 +4,7 @@ dist/
 install-smoke-*/
 *.exe
 bin/*.tar.gz
+bin/mac-*/
 tools/7zip/
 tools/builder/
 tools/downloads/

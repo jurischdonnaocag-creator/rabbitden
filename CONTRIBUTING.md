@@ -2,7 +2,7 @@
 
 ## 开发环境
 
-需要 64 位 Windows、Node.js 22.16 或更新版本，以及 7-Zip。
+在 Windows 上开发需要 64 位 Windows、Node.js 22.16 或更新版本，以及 7-Zip。
 
 ```powershell
 .\tools\setup.ps1
@@ -11,7 +11,7 @@ node_modules\electron\dist\electron.exe .
 .\build.ps1 -SkipSetup
 ```
 
-`setup.ps1` 会下载固定版本的 Electron、sing-box 和打包工具；可执行内容均校验哈希。非 Windows 系统可以运行大部分测试；需要代理核心的测试会跳过，除非用 `RABBITDEN_TEST_CORE` 指定能运行它的程序。
+`setup.ps1` 会下载固定版本的 Electron、sing-box 和打包工具；可执行内容均校验哈希。在 Mac 上运行 `bash tools/build-mac.sh`，会为本机芯片下载核心、测试、打包并自检（需要 Node.js 和 pnpm 11.25.0）。Linux 可以运行大部分测试；需要代理核心的测试会跳过，除非用 `RABBITDEN_TEST_CORE` 指定能运行它的程序。
 
 ## 约定
 

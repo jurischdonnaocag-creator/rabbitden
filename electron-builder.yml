@@ -15,8 +15,6 @@ files:
   - node_modules/yaml/**
   - package.json
 extraResources:
-  - from: bin
-    to: bin
   - from: THIRD-PARTY-NOTICES.md
     to: THIRD-PARTY-NOTICES.md
   - from: README.md
@@ -26,6 +24,10 @@ extraResources:
   - from: NOTICE
     to: docs/NOTICE
 win:
+  extraResources:
+    - from: bin
+      to: bin
+      filter: ['**/*', '!mac-*/**']
   target:
     - target: nsis
       arch:
@@ -36,6 +38,23 @@ win:
   requestedExecutionLevel: asInvoker
   signAndEditExecutable: true
   icon: tools/app.ico
+mac:
+  target:
+    - dmg
+  category: public.app-category.developer-tools
+  icon: tools/app-icon-mac.png
+  artifactName: RabbitDen-${version}-mac-${arch}.${ext}
+  # Ad-hoc signature: Apple silicon refuses unsigned programs. Not notarized.
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  # Keep the official sing-box file byte for byte.
+  signIgnore: Contents/Resources/bin/sing-box$
+  extraResources:
+    - from: bin/mac-${arch}
+      to: bin
+dmg:
+  title: RabbitDen ${version}
 nsis:
   artifactName: RabbitDen-Setup-${version}-${arch}.${ext}
   oneClick: false
