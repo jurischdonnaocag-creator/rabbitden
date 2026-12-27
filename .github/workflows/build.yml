@@ -40,17 +40,9 @@ jobs:
             dist/RabbitDen-Setup-*-x64.exe
             dist/RabbitDen-Portable-*-x64.zip
             dist/SHA256SUMS.txt
+  # One Intel Mac makes both DMGs: hosted Apple silicon Macs are often unavailable.
   macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { runner: macos-15, arch: arm64 }
-          - { runner: macos-26, arch: arm64 }
-          - { runner: macos-15-intel, arch: x64 }
-          - { runner: macos-26-intel, arch: x64 }
-    name: ${{ matrix.runner }}-${{ matrix.arch }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -60,21 +52,21 @@ jobs:
         with:
           node-version: 22
       - name: Confirm processor type
-        run: test "$(node -p process.arch)" = "${{ matrix.arch }}"
+        run: test "$(node -p process.arch)" = x64
       - name: Install pnpm
         run: npm install -g pnpm@11.25.0
       - name: Test, build, install and self-test
-        run: bash tools/build-mac.sh
+        run: bash tools/build-mac.sh --also-arm64
       - name: Keep the failure screenshot
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshot-${{ matrix.runner }}
+          name: macos-screenshot
           if-no-files-found: ignore
           path: ${{ runner.temp }}/terminal.png
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.runner }}-${{ matrix.arch }}
+          name: macos
           if-no-files-found: error
           path: |
             dist/RabbitDen-*-mac-*.dmg

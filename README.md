@@ -25,7 +25,7 @@
 
 ## 下载与安装
 
-支持 **64 位 Windows 10 / 11**，以及 **macOS**（Apple 芯片和 Intel 各有一个安装包，1.4.0 起）。其他系统和架构不提供安装包。
+支持 **64 位 Windows 10 / 11**，以及 **macOS 13 或更新版本**（Apple 芯片和 Intel 各有一个安装包，1.4.0 起；其中 **Apple 芯片版未实际测试**）。其他系统和架构不提供安装包。
 
 **macOS**：下载 `RabbitDen-<版本>-mac-arm64.dmg`（M 系列芯片）或 `RabbitDen-<版本>-mac-x64.dmg`（Intel），打开后把 RabbitDen 拖进“应用程序”。安装包没有经过 Apple 公证，首次打开会被拦截：请先核对校验值，再到“系统设置 → 隐私与安全性”点“仍要打开”。更新版本后，系统可能会再次询问是否允许访问钥匙串。
 
@@ -86,6 +86,6 @@ QQ 群：1139453598（兔子洞 RabbitDen）。欢迎交流用法、反馈问题
 
 ## English summary
 
-RabbitDen (兔子洞, "rabbit hole") is a Windows (x64) and macOS (Apple silicon and Intel) desktop tool that keeps multiple Claude Code configurations in separate directories and routes them through proxy nodes you supply. It imports subscriptions with a per-entry report, tests nodes with real proxied requests that never fall back to a direct connection, manages domain routing rules, and blocks launch when a critical local check fails. No telemetry, no bundled nodes or accounts, no TUN mode. The macOS builds are not notarized.
+RabbitDen (兔子洞, "rabbit hole") is a Windows (x64) and macOS (Apple silicon and Intel) desktop tool that keeps multiple Claude Code configurations in separate directories and routes them through proxy nodes you supply. It imports subscriptions with a per-entry report, tests nodes with real proxied requests that never fall back to a direct connection, manages domain routing rules, and blocks launch when a critical local check fails. No telemetry, no bundled nodes or accounts, no TUN mode. The macOS builds are not notarized, and the Apple silicon build has not been tested on real hardware.
 
 Independent project, not affiliated with Anthropic. Checks describe local state only and do not guarantee the status of any third-party account. MIT licensed; the bundled sing-box core is GPL-3.0-or-later.
