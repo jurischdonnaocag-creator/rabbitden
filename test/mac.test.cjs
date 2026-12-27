@@ -100,6 +100,8 @@ test('real macOS: Terminal runs the isolated program and its end is noticed', { 
   const executable = path.join(base, 'claude'), out = path.join(base, 'out');
   fs.writeFileSync(executable, `#!/bin/bash\necho "$CLAUDE_CONFIG_DIR" > '${out}'; sleep 5\n`, { mode: 0o755 });
   const profile = { configDir: path.join(base, 'profile'), workDir: path.join(base, 'work') };
+  // The watcher never keeps a process alive by itself; here nothing else would.
+  const alive = setInterval(() => {}, 1000); t.after(() => clearInterval(alive));
   await new Promise((resolve, reject) => launchClaude({ executable, profile, port: 17890, terminalDir: path.join(base, 'terminals'), onExit: resolve }).catch(reject));
   assert.equal(fs.readFileSync(out, 'utf8').trim(), profile.configDir);
   assert.deepEqual(fs.readdirSync(path.join(base, 'terminals')), []);
