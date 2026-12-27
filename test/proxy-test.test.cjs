@@ -94,7 +94,7 @@ test('real core: rules route, bypass and block by domain', { skip }, async t => 
   try {
     const direct = await requestThroughProxy({ port: core.port, target: `http://localhost:${port}/` });
     assert.equal(w.tunnels, 0);
-    if (process.platform === 'win32') assert.deepEqual([direct.ok, w.hits], [true, 1], direct.detail);
+    if (process.platform !== 'linux') assert.deepEqual([direct.ok, w.hits], [true, 1], direct.detail);
     else {
       // Wine lacks the socket call the core's resolver needs, so only the chosen route is observable.
       await new Promise(resolve => setTimeout(resolve, 300));

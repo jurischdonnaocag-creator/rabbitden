@@ -1,8 +1,8 @@
 {
   "name": "rabbitden",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
-  "description": "Isolated official CLI workspaces and local proxy management for Windows.",
+  "description": "Isolated official CLI workspaces and local proxy management for Windows and macOS.",
   "author": "RabbitDen contributors",
   "license": "MIT",
   "main": "src/main.cjs",
@@ -14,7 +14,8 @@
     "scan": "node tools/scan-secrets.cjs --history",
     "check:release": "node tools/check-release.cjs",
     "start": "electron .",
-    "dist": "electron-builder --win nsis zip --x64 --publish never"
+    "dist": "electron-builder --win nsis zip --x64 --publish never",
+    "dist:mac": "bash tools/build-mac.sh"
   },
   "dependencies": { "yaml": "2.9.1" },
   "devDependencies": {

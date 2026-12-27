@@ -2,7 +2,7 @@
 
 **一个配置一个洞，互不串门。**
 
-在 Windows 上管理多个相互独立的 Claude Code 配置，并让它们使用你自己的代理线路。
+在 Windows 和 macOS 上管理多个相互独立的 Claude Code 配置，并让它们使用你自己的代理线路。
 
 > 独立开源项目，与 Anthropic 无隶属关系；文中的 Claude 仅用于说明兼容性。不提供代理服务、节点或账号。检查结果只反映本机状态，不保证任何第三方账号不受限制。请遵守你所使用服务的条款和当地法律。
 
@@ -15,7 +15,7 @@
 - **真实线路测试**：经所选线路实际发出请求，而不是只测端口。失败时不会改用直连。
 - **分流规则**：按域名走代理、直连或阻止，支持导入导出。
 - **环境检测**：每项都给出证据；关键项未通过时阻断连接或启动，并说明怎么处理。
-- **本地优先**：没有遥测。线路和订阅用 Windows 用户凭据加密保存，日志和导出的报告会脱敏。
+- **本地优先**：没有遥测。线路和订阅用系统凭据（Windows 用户凭据或 macOS 钥匙串）加密保存，日志和导出的报告会脱敏。
 
 支持 HTTP、SOCKS5、Shadowsocks、Trojan、VMess、VLESS 线路。
 
@@ -25,9 +25,11 @@
 
 ## 下载与安装
 
-仅支持 **64 位 Windows 10 / 11**。其他系统和架构没有测试过，不提供安装包。
+支持 **64 位 Windows 10 / 11**，以及 **macOS**（Apple 芯片和 Intel 各有一个安装包，1.4.0 起）。其他系统和架构不提供安装包。
 
-**计划中**：macOS 版，分别支持 Intel（x86_64）和 Apple 芯片（M 系列）。目前还没有可用版本，发布时间未定，进展会在 Releases 和交流群公布。
+**macOS**：下载 `RabbitDen-<版本>-mac-arm64.dmg`（M 系列芯片）或 `RabbitDen-<版本>-mac-x64.dmg`（Intel），打开后把 RabbitDen 拖进“应用程序”。安装包没有经过 Apple 公证，首次打开会被拦截：请先核对校验值，再到“系统设置 → 隐私与安全性”点“仍要打开”。更新版本后，系统可能会再次询问是否允许访问钥匙串。
+
+**Windows**：
 
 1. 从本仓库 Releases 下载 `RabbitDen-Setup-<版本>-x64.exe`，或免安装的 `RabbitDen-Portable-<版本>-x64.zip`。
 2. 用同页的 `SHA256SUMS.txt` 核对：`Get-FileHash .\文件名 -Algorithm SHA256`。
@@ -43,9 +45,9 @@
 
 ## 使用边界
 
-- 代理只作用于从本软件启动的 Claude Code；勾选“系统代理”后，也作用于遵循 Windows 代理设置的程序。它不接管整机流量，不保证其他程序或 Claude Code 启动的子程序都走代理。
+- 代理只作用于从本软件启动的 Claude Code；勾选“系统代理”后，也作用于遵循系统代理设置的程序。它不接管整机流量，不保证其他程序或 Claude Code 启动的子程序都走代理。
 - 所选线路不可用时请求会失败，不会改用直连。你自己设为“直连”的域名除外。
-- 所有配置共用当前选中的线路。配置隔离是目录级隔离，不是沙箱：Claude Code 仍以你的 Windows 用户权限运行。
+- 所有配置共用当前选中的线路。配置隔离是目录级隔离，不是沙箱：Claude Code 仍以你的用户权限运行。
 - 不修改 DNS、IPv6、防火墙、时区、语言或定位；不伪造设备信息。
 - **没有 TUN 模式**：它会修改整机路由和 DNS，尚无实测条件，所以没有提供。
 - 联网行为只有：更新订阅时访问你填写的地址；测试线路和环境检测时访问 `example.com`；打开文档时使用系统浏览器。
@@ -84,6 +86,6 @@ QQ 群：1139453598（兔子洞 RabbitDen）。欢迎交流用法、反馈问题
 
 ## English summary
 
-RabbitDen (兔子洞, "rabbit hole") is a Windows (x64) desktop tool that keeps multiple Claude Code configurations in separate directories and routes them through proxy nodes you supply. It imports subscriptions with a per-entry report, tests nodes with real proxied requests that never fall back to a direct connection, manages domain routing rules, and blocks launch when a critical local check fails. No telemetry, no bundled nodes or accounts, no TUN mode. macOS builds for Intel and Apple silicon are planned but not available yet.
+RabbitDen (兔子洞, "rabbit hole") is a Windows (x64) and macOS (Apple silicon and Intel) desktop tool that keeps multiple Claude Code configurations in separate directories and routes them through proxy nodes you supply. It imports subscriptions with a per-entry report, tests nodes with real proxied requests that never fall back to a direct connection, manages domain routing rules, and blocks launch when a critical local check fails. No telemetry, no bundled nodes or accounts, no TUN mode. The macOS builds are not notarized.
 
 Independent project, not affiliated with Anthropic. Checks describe local state only and do not guarantee the status of any third-party account. MIT licensed; the bundled sing-box core is GPL-3.0-or-later.

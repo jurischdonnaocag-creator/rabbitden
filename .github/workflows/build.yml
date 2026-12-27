@@ -40,3 +40,33 @@ jobs:
             dist/RabbitDen-Setup-*-x64.exe
             dist/RabbitDen-Portable-*-x64.zip
             dist/SHA256SUMS.txt
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+    name: macos-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Confirm processor type
+        run: test "$(node -p process.arch)" = "${{ matrix.arch }}"
+      - name: Install pnpm
+        run: npm install -g pnpm@11.25.0
+      - name: Test, build, install and self-test
+        run: bash tools/build-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          if-no-files-found: error
+          path: |
+            dist/RabbitDen-*-mac-*.dmg
+            dist/SHA256SUMS-mac-*.txt

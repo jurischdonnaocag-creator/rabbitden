@@ -374,7 +374,7 @@
         if(state.connection.status==='error'&&state.connection.error===errorMessage(error)&&!$('page-dashboard').hidden)return;
         throw error;
       }
-      if(state.connection.status==='connected')toast(useSystemProxy?'代理已连接，Windows 系统代理已启用。':'代理已连接，可启动本机 Claude Code。');
+      if(state.connection.status==='connected')toast(useSystemProxy?'代理已连接，系统代理已启用。':'代理已连接，可启动本机 Claude Code。');
       else if(state.connection.status==='error')throw new Error(state.connection.error || '连接未成功，请查看运行日志。');
     }
   });}

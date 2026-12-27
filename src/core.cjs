@@ -515,7 +515,7 @@ async function portCheck(port, connected) {
   });
 }
 async function diagnostics({ port = 17890, engine, connected = false, lookup = dns.lookup, request = httpsCheck } = {}) {
-  const system = check('system', '系统环境', process.platform === 'win32' && process.arch === 'x64' ? 'pass' : 'fail', { evidence: `${os.type()} ${os.release()} · ${process.arch}`, remedy: '本软件面向 64 位 Windows' });
+  const system = check('system', '系统环境', (process.platform === 'win32' && process.arch === 'x64') || (process.platform === 'darwin' && ['arm64', 'x64'].includes(process.arch)) ? 'pass' : 'fail', { evidence: `${os.type()} ${os.release()} · ${process.arch}`, remedy: '本软件面向 64 位 Windows 和 macOS' });
   const network = await Promise.all([
     portCheck(port, connected),
     collect('dns', '系统 DNS', {}, async () => {

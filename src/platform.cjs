@@ -1,6 +1,8 @@
 'use strict';
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
+const os = require('node:os');
+const mac = require('./platform-mac.cjs');
 const runFile = promisify(execFile);
 const PS = `${process.env.SystemRoot || 'C:\\Windows'}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
 async function ps(script, values = {}) {
@@ -41,12 +43,14 @@ Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; pu
 [void][RabbitDenInternet]::InternetSetOption([IntPtr]::Zero,39,[IntPtr]::Zero,0)
 [void][RabbitDenInternet]::InternetSetOption([IntPtr]::Zero,37,[IntPtr]::Zero,0)
 '{"ok":true}'`;
-const readProxy = () => ps(READ_PROXY);
+const readProxy = async () => {
+  if (process.platform !== 'win32') throw new Error('系统代理目前仅支持 Windows 和 macOS');
+  return ps(READ_PROXY);
+};
 const writeProxy = values => ps(WRITE_PROXY, { RABBITDEN_PROXY_VALUES: JSON.stringify(values) });
 class SystemProxy {
   constructor({ load, save, read = readProxy, write = writeProxy }) { this.load = load; this.save = save; this.read = read; this.write = write; }
   async enable(port) {
-    if (process.platform !== 'win32') throw new Error('系统代理目前仅支持 Windows');
     if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('代理端口无效');
     if (this.load()) throw new Error('存在待恢复的系统代理备份，请先断开连接');
     const before = await this.read();
@@ -82,6 +86,7 @@ class SystemProxy {
 }
 // Stops only processes started from this exact executable, never another sing-box.
 async function stopOrphans(executable) {
+  if (process.platform === 'darwin') return mac.stopOrphans(executable);
   if (process.platform !== 'win32') return 0;
   const { count } = await ps(`
 $ErrorActionPreference='Stop'
@@ -92,6 +97,12 @@ foreach($p in $found){Stop-Process -Id $p.Id -Force;$p.WaitForExit(5000)|Out-Nul
   return count;
 }
 async function systemFacts() {
+  if (process.platform === 'darwin') {
+    const { timeZone, locale } = Intl.DateTimeFormat().resolvedOptions();
+    const v6 = Object.values(os.networkInterfaces()).filter(list => list.some(a => a.family === 'IPv6' && !a.internal && !a.address.startsWith('fe80'))).length;
+    return [{ id: 'timezone', name: '系统时区', detail: `${timeZone}（只读检测）` }, { id: 'culture', name: '系统语言', detail: `${locale}（只读检测）` },
+      { id: 'ipv6', name: 'IPv6', detail: `活动 IPv6 接口数：${v6}；本工具不更改 IPv6 配置` }];
+  }
   if (process.platform !== 'win32') return [];
   return ps(`
 $ErrorActionPreference='Stop'
@@ -102,4 +113,5 @@ $v6=[Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()|Where-O
 $r+=@{id='ipv6';name='IPv6';status='warn';detail='活动 IPv6 接口数：'+@($v6).Count+'；本工具不更改 IPv6 配置'}
 ConvertTo-Json -InputObject @($r) -Compress -Depth 4`);
 }
-module.exports = { SystemProxy, stopOrphans, systemFacts, readProxy };
+const createSystemProxy = options => process.platform === 'darwin' ? new mac.MacSystemProxy(options) : new SystemProxy(options);
+module.exports = { createSystemProxy, SystemProxy, stopOrphans, systemFacts, readProxy };

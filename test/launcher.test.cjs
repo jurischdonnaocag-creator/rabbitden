@@ -24,6 +24,6 @@ test('launcher rejects non-native executable paths and invalid ports before spaw
 });
 test('discovery accepts an explicit existing exe file', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-discover-'));
-  const exe = path.join(dir, 'claude.exe'); fs.writeFileSync(exe, 'test fixture; never executed');
+  const exe = path.join(dir, 'claude.exe'); fs.writeFileSync(exe, 'test fixture; never executed', { mode: 0o755 });
   assert.equal(discoverClaude(exe).path, exe); fs.unlinkSync(exe); fs.rmdirSync(dir);
 });

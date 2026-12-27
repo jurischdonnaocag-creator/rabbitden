@@ -34,7 +34,7 @@ test('failures are reported and credentials are still removed', async t => {
   assert.deepEqual(notes.map(n => n[0]), ['error', 'error']);
   assert.equal(fs.existsSync(runtimeDir), false);
 });
-test('Windows: only processes of the exact executable are stopped', { skip: process.platform === 'win32' ? false : 'needs Windows', timeout: 60000 }, async t => {
+test('only processes of the exact executable are stopped', { skip: process.platform === 'linux' ? 'needs Windows or macOS' : false, timeout: 60000 }, async t => {
   const { base } = setup(t);
   const run = name => { const dir = path.join(base, name); fs.mkdirSync(dir); const exe = path.join(dir, 'orphan-test.exe'); fs.copyFileSync(process.execPath, exe); return { exe, child: spawn(exe, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' }) }; };
   const ours = run('ours'), other = run('other');

@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const git = (args, input) => execFileSync('git', ['-c', 'core.quotepath=off', ...args], { cwd: root, input, maxBuffer: 1 << 29 });
-const FORBIDDEN = /(^|\/)(\.env[^/]*|profiles\.bin|\.credentials\.json|\.claude\.json|id_rsa[^/]*|id_ed25519[^/]*)$|\.(pem|key|pfx|p12|exe|asar|7z)$|^(reference|dist|node_modules|install-smoke-[^/]*)\//i;
+const FORBIDDEN = /(^|\/)(\.env[^/]*|profiles\.bin|\.credentials\.json|\.claude\.json|id_rsa[^/]*|id_ed25519[^/]*)$|\.(pem|key|pfx|p12|exe|asar|7z)$|^(bin\/mac-[^/]*|reference|dist|node_modules|install-smoke-[^/]*)\//i;
 const reservedIP = ip => /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|255\.)/.test(ip) || ip.split('.').some(n => n > 255);
 const reservedHost = host => /(^|\.)(example|invalid|test|localhost)$|(^|\.)example\.(com|net|org)$|^127\.|^\[?::1/i.test(host) || (/^[\d.]+$/.test(host) && reservedIP(host));
 // Synthetic values used by the tests; exact strings only.
