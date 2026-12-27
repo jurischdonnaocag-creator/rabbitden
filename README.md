@@ -64,6 +64,12 @@
 
 **切换配置后，已打开的终端变了吗？** 不会。终端沿用启动时的配置，需要关闭后重新启动。
 
+## 交流群
+
+QQ 群：**1139453598**（兔子洞 RabbitDen）。欢迎交流用法、反馈问题。提问请带上版本号和截图，并遮住账号、线路和订阅信息。
+
+<img src="docs/images/qq-group.png" alt="兔子洞 RabbitDen QQ 群二维码，群号 1139453598" width="240">
+
 ## 从源码构建
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。
