@@ -1,5 +1,7 @@
 # 兔子洞 RabbitDen
 
+**简体中文** | [English](https://github.com/jurischdonnaocag-creator/rabbitden/blob/main/README.en.md)
+
 **一个配置一个洞，互不串门。**
 
 在 Windows 和 macOS 上管理多个相互独立的 Claude Code 配置，并让它们使用你自己的代理线路。
