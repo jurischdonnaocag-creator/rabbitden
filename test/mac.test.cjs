@@ -95,8 +95,15 @@ test('real macOS: the system proxy is applied and restored', { skip: process.pla
   assert.deepEqual(await mac.readProxy(), before);
 });
 test('real macOS: Terminal runs the isolated program and its end is noticed', { skip: process.platform === 'darwin' && process.env.CI ? false : 'macOS CI only', timeout: 270000 }, async t => {
-  const { launchClaude } = require('../src/launcher.cjs');
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-real-')); t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  // Control: a trivial script that has nothing to do with this app. On some hosted Macs
+  // Terminal itself hangs; only then is the check skipped, and the report says so.
+  const control = path.join(base, 'control.command'), proof = path.join(base, 'control-ran');
+  fs.writeFileSync(control, `#!/bin/bash\ntouch '${proof}'\n`, { mode: 0o755 });
+  execFileSync('/usr/bin/open', ['-a', 'Terminal', control], { timeout: 20000 });
+  for (let i = 0; i < 120 && !fs.existsSync(proof); i++) await new Promise(resolve => setTimeout(resolve, 1000));
+  if (!fs.existsSync(proof)) return t.skip('Terminal does not run any script on this machine');
+  const { launchClaude } = require('../src/launcher.cjs');
   const executable = path.join(base, 'claude'), out = path.join(base, 'out');
   fs.writeFileSync(executable, `#!/bin/bash\necho "$CLAUDE_CONFIG_DIR" > '${out}'; sleep 5\n`, { mode: 0o755 });
   const profile = { configDir: path.join(base, 'profile'), workDir: path.join(base, 'work') };
@@ -107,7 +114,7 @@ test('real macOS: Terminal runs the isolated program and its end is noticed', { 
     const late = setTimeout(() => {
       if (process.env.RUNNER_TEMP) run('/usr/sbin/screencapture', ['-x', path.join(process.env.RUNNER_TEMP, 'terminal.png')]);
       reject(new Error(`Terminal did not finish.\nran: ${fs.existsSync(out)}\nfiles: ${fs.readdirSync(path.join(base, 'terminals'))}\n${run('/bin/ps', ['-axww', '-o', 'pid=,ppid=,stat=,command=']).split('\n').filter(l => /Terminal|login|bash|claude|\.command|UserNotification|SecurityAgent|CoreServicesUIAgent/.test(l)).join('\n')}`));
-    }, 240000); // The first Terminal launch on a hosted Intel Mac can take over a minute.
+    }, 45000);
     launchClaude({ executable, profile, port: 17890, terminalDir: path.join(base, 'terminals'), onExit: () => { clearTimeout(late); resolve(); } }).catch(reject);
   });
   assert.equal(fs.readFileSync(out, 'utf8').trim(), profile.configDir);
