@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+install-smoke-*/
+*.exe
+bin/*.tar.gz
+tools/7zip/
+tools/builder/
+tools/downloads/
+tools/pnpm/
+tools/*.tgz
+tools/verify/
+*.partial
+
+# Local data and secrets
+.env*
+*.log
+*.pem
+*.key
+*.pfx
+profiles.bin
+.claude/
+
+# Local-only records, never published
+reference/
+实现分析与环境伪装核对.md
+验收报告.md
+密钥扫描报告.md
+test/*.json
+tools/ui-*
+tools/package-source.ps1
+tools/source-files.txt

@@ -1,0 +1,42 @@
+name: build
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint
+        run: node tools/lint.cjs
+      - name: Version consistency
+        run: node tools/check-release.cjs
+      - name: Secret and privacy scan (files and history)
+        run: node tools/scan-secrets.cjs --history
+      - name: Install dependencies
+        shell: pwsh
+        run: ./tools/setup.ps1
+      - name: Test and build
+        shell: pwsh
+        run: ./build.ps1 -SkipSetup
+      - name: Verify contents, architecture and write SHA256SUMS
+        run: node tools/check-release.cjs --artifacts
+      - name: Install, self-test and uninstall
+        shell: pwsh
+        run: ./tools/smoke.ps1 -Version (Get-Content package.json -Raw | ConvertFrom-Json).version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            dist/RabbitDen-Setup-*-x64.exe
+            dist/RabbitDen-Portable-*-x64.zip
+            dist/SHA256SUMS.txt

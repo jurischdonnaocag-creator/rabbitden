@@ -1,0 +1,15 @@
+兔子洞 RabbitDen
+Copyright (c) 2026 RabbitDen contributors
+Licensed under the MIT License (see LICENSE).
+
+This is an independent project. It is not affiliated with, endorsed by, or
+sponsored by Anthropic. "Claude" is a trademark of
+Anthropic, used here only to describe compatibility.
+
+Separately licensed program included in the installers
+  sing-box 1.14.10, GPL-3.0-or-later (https://github.com/SagerNet/sing-box)
+  Unmodified, run as a separate process. The MIT license above does not apply
+  to it. Its license, the full GPL text and the corresponding source archive
+  are installed in resources/bin. Mihomo is not included.
+
+Other components are listed in THIRD-PARTY-NOTICES.md.

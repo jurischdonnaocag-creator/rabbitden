@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>兔子洞 RabbitDen</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" data-page-link="dashboard" aria-label="兔子洞，返回首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="12" cy="9.5" rx="2.6" ry="6.5" transform="rotate(-9 12 9.5)"/><ellipse cx="20" cy="9.5" rx="2.6" ry="6.5" transform="rotate(9 20 9.5)"/><path fill-rule="evenodd" d="M16 13a8 7.5 0 0 1 8 7.5V24H8v-3.5A8 7.5 0 0 1 16 13zM12.8 18a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM19.2 18a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/><path d="M4 25.5h24v2H4z"/></svg></span><strong>兔子洞</strong></a>
+    <nav class="navigation" aria-label="主导航"><button class="nav-item" data-page-link="dashboard">首页</button><button class="nav-item" data-page-link="profiles">配置</button><button class="nav-item" data-page-link="nodes">线路</button><button class="nav-item" data-page-link="diagnostics">检测</button><button class="nav-item" data-page-link="settings">设置</button></nav>
+    <button class="icon-button" id="themeToggle" title="切换深色主题" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z"/></svg></button>
+  </header>
+  <div id="globalError" class="error-banner" role="alert" popover="manual"><span id="globalErrorText"></span><button class="icon-button" id="dismissError" aria-label="关闭错误提示">×</button></div>
+
+  <main>
+    <section class="page home" id="page-dashboard" aria-labelledby="homeTitle" data-mood="hiding">
+      <div class="sky">
+        <div class="home-copy" aria-live="polite"><h1 id="homeTitle">正在读取本机配置</h1><p id="homeDescription"></p></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="hill" aria-hidden="true"></div>
+        <svg class="rabbit" viewBox="0 0 400 280" aria-hidden="true">
+            <defs><clipPath id="aboveHole"><path d="M0 0H400V226H318A118 34 0 0 1 82 226H0Z"/></clipPath></defs>
+            <ellipse class="hole-rim" cx="200" cy="228" rx="134" ry="42"/>
+            <ellipse class="hole" cx="200" cy="226" rx="118" ry="34"/>
+            <g clip-path="url(#aboveHole)"><g class="rabbit-body">
+              <g class="ear ear-left"><ellipse class="fur" cx="164" cy="74" rx="23" ry="62" transform="rotate(-9 164 74)"/><ellipse class="pink" cx="164" cy="80" rx="10" ry="42" transform="rotate(-9 164 80)"/></g>
+              <g class="ear ear-right"><ellipse class="fur" cx="236" cy="74" rx="23" ry="62" transform="rotate(9 236 74)"/><ellipse class="pink" cx="236" cy="80" rx="10" ry="42" transform="rotate(9 236 80)"/></g>
+              <ellipse class="fur" cx="200" cy="184" rx="78" ry="72"/>
+              <g class="eyes"><circle cx="169" cy="168" r="10"/><circle cx="231" cy="168" r="10"/></g>
+              <ellipse class="pink" cx="200" cy="191" rx="10" ry="7"/>
+            </g></g>
+          </svg>
+      </div>
+      <div class="ground">
+        <div class="home-actions"><button class="primary-action" id="primaryAction" data-action="toggle-connection" disabled>请稍候</button>
+          <div class="home-secondary"><button class="quiet" id="addNodeLink" data-action="add-node" hidden>手动添加线路</button><button class="quiet" id="loginCliButton" data-action="login-cli" hidden>登录官方账号</button><button class="quiet" id="disconnectButton" data-action="toggle-connection" hidden>断开连接</button></div>
+        </div>
+        <div class="rooms">
+          <div class="room"><label for="homeNodeSelect">线路</label><select id="homeNodeSelect"></select><button class="room-note" data-page-link="nodes" id="homeNodeDetail"></button></div>
+          <div class="room"><label for="homeProfileSelect">配置</label><select id="homeProfileSelect"></select><button class="room-note" data-page-link="profiles" id="homeWorkDir"></button></div>
+          <label class="room room-switch"><span class="room-label">系统代理</span><span class="switch-row"><span id="systemProxyText">关闭</span><input id="systemProxy" type="checkbox" class="switch"></span><span class="room-note">让其他程序也走代理，断开时恢复</span></label>
+        </div>
+        <button class="home-status" data-page-link="diagnostics"><span id="statusEngine"></span><span id="statusCli"></span><span id="homeProxyAddress"></span></button>
+      </div>
+    </section>
+
+    <section class="page" id="page-profiles" aria-labelledby="profilesTitle" hidden>
+      <div class="page-heading"><div><h1 id="profilesTitle">配置</h1><p>一个配置一个洞。登录、会话和设置各自独立，可以同时打开。</p></div><button class="button primary" data-action="add-profile">新建配置</button></div>
+      <div class="list" id="profilesList"></div>
+    </section>
+
+    <section class="page" id="page-nodes" aria-labelledby="nodesTitle" hidden>
+      <div class="page-heading"><div><h1 id="nodesTitle">线路 <span class="count" id="nodeListCount">0</span></h1><p>测试会经线路真实访问 example.com，失败时不会改用直连。</p></div><button class="button primary edit-lock" data-action="add-node">添加线路</button></div>
+      <div class="segments" role="group" aria-label="线路相关页面"><button class="segment" data-page-link="nodes">线路</button><button class="segment" data-page-link="subscriptions">订阅</button><button class="segment" data-page-link="rules">规则</button></div><div class="notice locked-notice" hidden><p>已连接，这里暂时锁定。要修改，请先断开。</p><button class="button small secondary" data-action="toggle-connection">断开连接</button></div>
+      <div class="list" id="nodesList"></div>
+    </section>
+
+    <section class="page" id="page-subscriptions" aria-labelledby="subscriptionsTitle" hidden>
+      <div class="page-heading"><div><h1 id="subscriptionsTitle">订阅 <span class="count" id="subscriptionCount">0</span></h1><p>粘贴链接或配置内容，没能导入的线路会逐条说明原因。</p></div></div>
+      <div class="segments" role="group" aria-label="线路相关页面"><button class="segment" data-page-link="nodes">线路</button><button class="segment" data-page-link="subscriptions">订阅</button><button class="segment" data-page-link="rules">规则</button></div><div class="notice locked-notice" hidden><p>已连接，这里暂时锁定。要修改，请先断开。</p><button class="button small secondary" data-action="toggle-connection">断开连接</button></div>
+      <div class="split"><article class="panel"><form id="subscriptionForm"><fieldset class="form-fields connection-edit-lock"><label class="form-label" for="subscriptionName">订阅名称</label><input id="subscriptionName" maxlength="100" placeholder="例如：我的工作线路" required><label class="form-label" for="subscriptionUrl">订阅链接 <span class="optional">可选</span></label><input id="subscriptionUrl" type="url" placeholder="https://…" autocomplete="off"><div class="form-divider"><span>或粘贴配置内容</span></div><label class="sr-only" for="subscriptionText">订阅配置内容</label><textarea id="subscriptionText" rows="8" placeholder="Clash YAML、sing-box JSON、分享链接或 Base64 订阅" spellcheck="false" autocomplete="off"></textarea><p class="muted small-text">填写链接或配置内容中的至少一项。订阅可能包含密钥，请只使用你信任的来源。</p><button class="button primary full-width" id="importSubscriptionButton" type="submit">导入并解析线路</button></fieldset></form></article><div class="list" id="subscriptionsList"></div></div>
+    </section>
+
+    <section class="page" id="page-rules" aria-labelledby="rulesTitle" hidden>
+      <div class="page-heading"><div><h1 id="rulesTitle">规则 <span class="count" id="ruleCount">0</span></h1><p>按域名走代理、直连或阻止。没有匹配的都走所选线路。</p></div><div class="button-row"><button class="button secondary edit-lock" data-action="import-rules">导入</button><button class="button secondary" data-action="export-rules" data-needs-ready>导出</button></div></div>
+      <div class="segments" role="group" aria-label="线路相关页面"><button class="segment" data-page-link="nodes">线路</button><button class="segment" data-page-link="subscriptions">订阅</button><button class="segment" data-page-link="rules">规则</button></div><div class="notice locked-notice" hidden><p>已连接，这里暂时锁定。要修改，请先断开。</p><button class="button small secondary" data-action="toggle-connection">断开连接</button></div>
+      <div class="split"><article class="panel"><form id="ruleForm"><fieldset class="form-fields connection-edit-lock"><label class="form-label" for="ruleDomain">域名</label><input id="ruleId" type="hidden"><input id="ruleDomain" maxlength="255" placeholder="例如：example.com" autocomplete="off" required><label class="form-label" for="ruleAction">动作</label><select id="ruleAction"><option value="proxy">走代理</option><option value="direct">直连（不经过线路）</option><option value="block">阻止</option></select><p class="input-hint">更具体的子域名优先。设为直连的域名会使用本机网络。</p><div class="button-row rule-actions"><button class="button primary" type="submit" id="saveRuleButton">添加规则</button><button class="button ghost" type="reset">清空</button></div></fieldset></form></article><div class="list" id="rulesList"></div></div>
+    </section>
+
+    <section class="page" id="page-diagnostics" aria-labelledby="diagnosticsTitle" hidden>
+      <div class="page-heading"><div><h1 id="diagnosticsTitle">检测</h1><p id="diagnosticsSummary">尚未检测</p></div><div class="button-row"><button class="button secondary" data-action="export-report">导出报告</button><button class="button primary" data-action="run-diagnostics" id="runDiagnosticsButton">开始检测</button></div></div>
+      <div class="list" id="diagnosticsList"></div>
+      <p class="footnote">只检测，不修改系统语言、时区、DNS 或 IPv6。</p>
+    </section>
+
+    <section class="page" id="page-settings" aria-labelledby="settingsTitle" hidden>
+      <div class="page-heading"><div><h1 id="settingsTitle">设置</h1><p>所有数据只保存在这台电脑。</p></div><button class="button secondary" data-action="open-data" data-needs-ready>打开数据目录</button></div>
+      <div class="segments" role="group" aria-label="设置相关页面"><button class="segment" data-page-link="settings">设置</button><button class="segment" data-page-link="about">关于</button></div>
+      <article class="panel"><form id="settingsForm"><div class="settings-grid"><div><label class="form-label" for="settingsPort">本地代理端口</label><input class="edit-lock" id="settingsPort" type="number" min="1024" max="65535" required><p class="input-hint">监听 127.0.0.1，连接期间不可修改。</p></div><div><label class="form-label" for="settingsTheme">界面主题</label><select id="settingsTheme"><option value="dark">深色 · 夜晚</option><option value="light">浅色 · 白天</option></select></div><div class="span-2"><label class="form-label" for="settingsClaudePath">官方 Claude CLI 路径 <span class="optional">可选</span></label><div class="input-with-button"><input id="settingsClaudePath" placeholder="留空时自动查找本机 Claude Code" autocomplete="off"><button class="button secondary" type="button" data-action="pick-claude">选择文件</button></div><p class="input-hint" id="cliPathHint">请安装官方 Claude Code 后选择可执行文件。</p></div></div><div class="settings-footer"><p class="small-text muted">登录在官方 CLI 内进行；模型推理需要访问对应远端服务。</p><button class="button primary" type="submit" id="saveSettingsButton">保存设置</button></div></form></article>
+      <div class="section-heading"><h2>运行日志</h2><div class="button-row"><label class="sr-only" for="logFilter">日志级别</label><select id="logFilter" class="compact-select"><option value="all">全部级别</option><option value="info">信息</option><option value="warn">警告</option><option value="error">错误</option></select><button class="button small ghost" data-action="clear-logs">清空</button></div></div>
+      <div id="allLogs" class="list logs"></div>
+    </section>
+
+    <section class="page" id="page-about" aria-labelledby="aboutTitle" hidden>
+      <div class="page-heading"><div><h1 id="aboutTitle">兔子洞 RabbitDen</h1><p id="aboutVersion">v—</p></div></div>
+      <div class="segments" role="group" aria-label="设置相关页面"><button class="segment" data-page-link="settings">设置</button><button class="segment" data-page-link="about">关于</button></div>
+      <div class="prose"><p class="lead">一个配置一个洞，互不串门。</p>
+        <p>Claude Code 的终端和文件工具在你的电脑上运行；发给模型的内容，经你选择的线路送到远端模型服务处理。</p>
+        <p>本软件不提供模型账号、额度或代理服务，不代填密码，也不修改设备身份。请使用你自己的账号和有权使用的线路。</p>
+        <p>独立开源项目，与 Anthropic 无隶属关系。检测结果只反映本机状态，不保证任何第三方账号不受限制。</p></div>
+      <div class="list"><button class="row link-row" data-action="official-help"><span><b>Claude Code 文档</b><small>安装、使用与官方登录</small></span><span aria-hidden="true">↗</span></button><button class="row link-row" data-action="singbox-help"><span><b>sing-box</b><small>随附的代理核心，GPL-3.0-or-later</small></span><span aria-hidden="true">↗</span></button></div>
+    </section>
+  </main>
+
+  <dialog id="profileDialog" aria-labelledby="profileDialogTitle"><form id="profileForm"><div class="dialog-header"><h2 id="profileDialogTitle">新建配置</h2><button class="icon-button" type="button" data-close-dialog="profileDialog" aria-label="关闭">×</button></div><div class="dialog-body"><input id="profileId" type="hidden"><label class="form-label" for="profileName">配置名称</label><input id="profileName" autofocus maxlength="80" placeholder="例如：日常开发" required><label class="form-label" for="profileWorkDir">项目目录</label><div class="input-with-button"><input id="profileWorkDir" placeholder="选择本机项目文件夹" required><button class="button secondary" type="button" data-action="pick-workspace">选择目录</button></div><p class="input-hint">CLI 会在这个目录打开，并使用此配置自己的 CLAUDE_CONFIG_DIR。</p><div class="readonly-field" id="profileConfigRow" hidden><span class="field-caption">独立配置目录（自动生成）</span><code id="profileConfigDir"></code></div></div><div class="dialog-footer"><button class="button secondary" type="button" data-close-dialog="profileDialog">取消</button><button class="button primary" id="saveProfileButton" type="submit">保存配置</button></div></form></dialog>
+
+  <dialog id="nodeDialog" class="wide-dialog" aria-labelledby="nodeDialogTitle"><form id="nodeForm"><div class="dialog-header"><h2 id="nodeDialogTitle">添加线路</h2><button class="icon-button" type="button" data-close-dialog="nodeDialog" aria-label="关闭">×</button></div><div class="dialog-body"><input id="nodeId" type="hidden"><div class="form-grid"><div><label class="form-label" for="nodeName">线路名称</label><input id="nodeName" autofocus maxlength="100" placeholder="例如：工作线路 01" required></div><div><label class="form-label" for="nodeType">协议</label><select id="nodeType"><option value="http">HTTP / HTTPS</option><option value="socks5">SOCKS5</option><option value="shadowsocks">Shadowsocks</option><option value="trojan">Trojan</option><option value="vmess">VMess</option><option value="vless">VLESS</option></select></div><div><label class="form-label" for="nodeServer">服务器地址</label><input id="nodeServer" placeholder="域名或 IP，不含协议头" required autocomplete="off"></div><div><label class="form-label" for="nodePort">端口</label><input id="nodePort" type="number" min="1" max="65535" required placeholder="443"></div><div id="nodeUsernameRow"><label class="form-label" for="nodeUsername">用户名 <span class="optional">可选</span></label><input id="nodeUsername" autocomplete="off"></div><div id="nodePasswordRow"><label class="form-label" for="nodePassword">密码</label><input id="nodePassword" type="password" autocomplete="new-password"><p class="input-hint" id="nodePasswordHint">填写线路服务商提供的密码。</p></div><div id="nodeUuidRow" hidden><label class="form-label" for="nodeUuid">UUID</label><input id="nodeUuid" type="password" autocomplete="off" spellcheck="false"></div><div id="nodeMethodRow" hidden><label class="form-label" for="nodeMethod">加密方式</label><input id="nodeMethod" value="aes-128-gcm" list="methodOptions" autocomplete="off"><datalist id="methodOptions"><option value="aes-128-gcm"><option value="aes-256-gcm"><option value="chacha20-ietf-poly1305"><option value="2022-blake3-aes-128-gcm"><option value="2022-blake3-aes-256-gcm"></datalist></div></div><div class="advanced-connection"><label class="checkbox-row"><input id="nodeTls" type="checkbox"><span><b>启用 TLS</b><small>保持服务器证书验证，按线路要求填写。</small></span></label><div class="form-grid"><div class="span-2" id="nodeSniRow" hidden><label class="form-label" for="nodeServerName">TLS 服务器名称（SNI）<span class="optional">可选</span></label><input id="nodeServerName" placeholder="example.com" autocomplete="off"></div></div><details id="nodeTransportDetails"><summary>WebSocket 传输 <span class="optional">可选</span></summary><div class="form-grid"><div><label class="form-label" for="nodeWsPath">WebSocket 路径</label><input id="nodeWsPath" placeholder="/path" autocomplete="off"></div><div><label class="form-label" for="nodeWsHost">WebSocket Host</label><input id="nodeWsHost" placeholder="example.com" autocomplete="off"></div></div><p class="input-hint">仅在线路使用 WebSocket 时填写；其他传输类型请通过订阅导入。</p></details></div></div><div class="dialog-footer"><button class="button secondary" type="button" data-close-dialog="nodeDialog">取消</button><button class="button primary" id="saveNodeButton" type="submit">保存线路</button></div></form></dialog>
+
+  <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle"><div class="dialog-header"><h2 id="confirmTitle">确认操作</h2><button class="icon-button" type="button" data-close-dialog="confirmDialog" aria-label="关闭">×</button></div><div class="dialog-body"><p id="confirmMessage"></p></div><div class="dialog-footer"><button class="button secondary" id="confirmCancel" type="button" autofocus>取消</button><button class="button danger" id="confirmAccept" type="button">确认删除</button></div></dialog>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>

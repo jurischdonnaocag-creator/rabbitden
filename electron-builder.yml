@@ -1,0 +1,57 @@
+# Unchanged since 1.0.0 so that the installer upgrades earlier versions in place.
+appId: local.claude.environment
+productName: RabbitDen
+executableName: RabbitDen
+artifactName: RabbitDen-Portable-${version}-${arch}.${ext}
+asar: true
+electronVersion: 45.8.2
+electronDist: node_modules/electron/dist
+npmRebuild: false
+compression: normal
+directories:
+  output: dist
+files:
+  - src/**
+  - node_modules/yaml/**
+  - package.json
+extraResources:
+  - from: bin
+    to: bin
+  - from: THIRD-PARTY-NOTICES.md
+    to: THIRD-PARTY-NOTICES.md
+  - from: README.md
+    to: docs/README.md
+  - from: LICENSE
+    to: docs/LICENSE
+  - from: NOTICE
+    to: docs/NOTICE
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+  requestedExecutionLevel: asInvoker
+  signAndEditExecutable: true
+  icon: tools/app.ico
+nsis:
+  artifactName: RabbitDen-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 兔子洞 RabbitDen
+  uninstallDisplayName: 兔子洞 RabbitDen
+  # Never deletes by itself; the include asks the user, defaulting to keep.
+  deleteAppDataOnUninstall: false
+  include: tools/nsis/uninstaller.nsh
+  runAfterFinish: false
+  installerIcon: tools/app.ico
+  uninstallerIcon: tools/app.ico
+  installerLanguages:
+    - zh_CN
+    - en_US
